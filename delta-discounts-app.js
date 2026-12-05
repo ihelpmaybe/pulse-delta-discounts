@@ -261,7 +261,11 @@
   async function loadDexChunk(chunk) {
     const url = "https://api.dexscreener.com/latest/dex/tokens/" + chunk.join(",");
     const res = await fetch(url, { headers: { accept: "application/json" } });
-    if (!res.ok) throw new Error("DexScreener HTTP " + res.status);
+    if (!res.ok) {
+      const err = new Error("DexScreener HTTP " + res.status);
+      err.status = res.status;
+      throw err;
+    }
     const j = await res.json();
     const pairs = j.pairs || [];
     for (const addr of chunk) {
@@ -275,11 +279,17 @@
     }
   }
 
+  /** Soft-fail Dex: one bad/429 chunk must not abort the whole refresh. */
   async function loadDexBatch(addresses) {
     const uniq = [...new Set(addresses.map((a) => a.toLowerCase()))];
+    let chunkFails = 0;
     // Small chunks — big multi-token calls often drop Pulse pairs.
     for (let i = 0; i < uniq.length; i += 6) {
-      await loadDexChunk(uniq.slice(i, i + 6));
+      try {
+        await loadDexChunk(uniq.slice(i, i + 6));
+      } catch (_) {
+        chunkFails += 1;
+      }
     }
     // Retry misses one-by-one (Maximus needs HEX-quoted pairs).
     const miss = uniq.filter((a) => !pairByToken.has(a));
@@ -287,9 +297,14 @@
       try {
         await loadDexChunk([addr]);
       } catch (_) {
-        /* keep going */
+        chunkFails += 1;
       }
     }
+    return {
+      loaded: pairByToken.size,
+      wanted: uniq.length,
+      chunkFails,
+    };
   }
 
   function quote(addr) {
@@ -716,8 +731,15 @@
         ...MAJORS.map((p) => p.address),
         ...MEMES.map((p) => p.address),
       ];
-      const [currentDay] = await Promise.all([getCurrentDay(), loadDexBatch(allAddrs)]);
-      $("strip").textContent = "Warming HEX daily payouts…";
+      const [currentDay, dexMeta] = await Promise.all([
+        getCurrentDay(),
+        loadDexBatch(allAddrs),
+      ]);
+      $("strip").textContent =
+        "Warming HEX daily payouts…" +
+        (dexMeta.chunkFails
+          ? " (Dex soft-fail ×" + dexMeta.chunkFails + "; pairs " + dexMeta.loaded + "/" + dexMeta.wanted + ")"
+          : "");
       await warmDaysForPools(currentDay);
 
       const maxiRows = await Promise.all(
@@ -781,6 +803,13 @@
         (deep ? " · deepest <b>" + esc(deep.id) + " " + esc(fmtPct(deep.d)) + "</b>" : "") +
         (ehex && ehex.deltaPct != null
           ? " · eHEX <b>" + esc(fmtPct(ehex.deltaPct)) + "</b> vs pHEX"
+          : "") +
+        (dexMeta.chunkFails
+          ? " · Dex gaps <b>" +
+            esc(dexMeta.loaded) +
+            "/" +
+            esc(dexMeta.wanted) +
+            "</b>"
           : "") +
         " · " +
         esc(new Date().toLocaleTimeString());
