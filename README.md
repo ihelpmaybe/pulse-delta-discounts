@@ -6,4 +6,4 @@ Maximus market vs on-chain backing · majors · memes
 
 Hub: [ihelpmaybe.github.io](https://ihelpmaybe.github.io/)
 
-License: MIT
+License: MIT (`LICENSE`)

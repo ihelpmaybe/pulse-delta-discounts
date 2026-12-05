@@ -1,4 +1,19 @@
 (() => {
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function safeUrl(u) {
+    try {
+      const x = new URL(String(u));
+      if (x.protocol === "https:" || x.protocol === "http:") return x.href;
+    } catch (_) {}
+    return "";
+  }
   const RPC = "https://rpc.pulsechain.com";
   const PHEX = "0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39";
   const EHEX = "0x57fde0a71132198BBeC939B98976993d8D89D225";
@@ -328,16 +343,26 @@
     el.className = "card";
     el.innerHTML =
       '<div class="head"><span class="sym">' +
-      id +
+      esc(id) +
       '</span><span class="yrs">' +
-      (tag || "") +
+      esc(tag || "") +
       "</span></div>" +
       bodyHtml;
     return el;
   }
 
+  function pairDd(url) {
+    const href = safeUrl(url);
+    if (!href) return "";
+    return (
+      '<dt>Pair</dt><dd><a href="' +
+      esc(href) +
+      '" target="_blank" rel="noopener">dex</a></dd>'
+    );
+  }
+
   function renderError(id, tag, err) {
-    return cardShell(id, tag, '<div class="err">' + err + "</div>");
+    return cardShell(id, tag, '<div class="err">' + esc(err) + "</div>");
   }
 
   function renderMaxi(pool, row, hist) {
@@ -347,36 +372,32 @@
       pool.id,
       pool.tag + " · " + row.progressPct.toFixed(1) + "%",
       '<div class="delta ' +
-        deltaClass(disc) +
+        esc(deltaClass(disc)) +
         '">' +
-        deltaLabel(disc) +
+        esc(deltaLabel(disc)) +
         "</div>" +
         '<div class="one">Mkt <b>' +
-        fmtHex(row.marketHex) +
+        esc(fmtHex(row.marketHex)) +
         "</b> · Back <b>" +
-        fmtHex(row.backingHex) +
+        esc(fmtHex(row.backingHex)) +
         "</b> HEX</div>" +
         '<div class="one">vs mint <b>' +
-        fmtPct(row.mintDeltaPct) +
+        esc(fmtPct(row.mintDeltaPct)) +
         "</b> · " +
-        fmtLiq(row.liqUsd) +
+        esc(fmtLiq(row.liqUsd)) +
         "</div>" +
         '<details class="more"><summary>Details</summary><dl>' +
         "<dt>Principal/t</dt><dd>" +
-        fmtHex(row.principalHex) +
+        esc(fmtHex(row.principalHex)) +
         "</dd>" +
         "<dt>Yield/t</dt><dd>" +
-        fmtHex(row.yieldHex) +
+        esc(fmtHex(row.yieldHex)) +
         "</dd>" +
         "<dt>Days left</dt><dd>" +
-        row.daysLeft +
+        esc(row.daysLeft) +
         "</dd>" +
         histLine(hist, pool.id) +
-        (row.pairUrl
-          ? '<dt>Pair</dt><dd><a href="' +
-            row.pairUrl +
-            '" target="_blank" rel="noopener">dex</a></dd>'
-          : "") +
+        pairDd(row.pairUrl) +
         "</dl></details>"
     );
   }
@@ -389,62 +410,59 @@
       item.id,
       item.tag,
       '<div class="delta ' +
-        deltaClass(big) +
+        esc(deltaClass(big)) +
         '">' +
-        deltaLabel(big, mode) +
+        esc(deltaLabel(big, mode)) +
         "</div>" +
         '<div class="one"><b>' +
-        fmtUsd(row.usd) +
+        esc(fmtUsd(row.usd)) +
         "</b>" +
-        (row.hexPer != null ? " · " + fmtHex(row.hexPer, 3) + " HEX" : "") +
+        (row.hexPer != null ? " · " + esc(fmtHex(row.hexPer, 3)) + " HEX" : "") +
         "</div>" +
         '<div class="one">24h <b>' +
-        fmtPct(row.change24h) +
+        esc(fmtPct(row.change24h)) +
         "</b> · " +
-        fmtLiq(row.liqUsd) +
+        esc(fmtLiq(row.liqUsd)) +
         "</div>" +
         '<details class="more"><summary>Details</summary><dl>' +
         "<dt>FDV</dt><dd>" +
-        fmtLiq(row.fdv) +
+        esc(fmtLiq(row.fdv)) +
         "</dd>" +
         "<dt>Vol 24h</dt><dd>" +
-        fmtLiq(row.vol24) +
+        esc(fmtLiq(row.vol24)) +
         "</dd>" +
-        (row.note ? "<dt>Note</dt><dd>" + row.note + "</dd>" : "") +
-        (row.pairUrl
-          ? '<dt>Pair</dt><dd><a href="' +
-            row.pairUrl +
-            '" target="_blank" rel="noopener">dex</a></dd>'
-          : "") +
+        (row.note ? "<dt>Note</dt><dd>" + esc(row.note) + "</dd>" : "") +
+        pairDd(row.pairUrl) +
         "</dl></details>"
     );
   }
 
   function renderMeme(item, row) {
     if (row.error) return renderError(item.id, item.tag, row.error);
+    const pairBlock = pairDd(row.pairUrl)
+      ? '<details class="more"><summary>Details</summary><dl>' +
+        pairDd(row.pairUrl) +
+        "</dl></details>"
+      : "";
     return cardShell(
       item.id,
       item.tag,
       '<div class="delta ' +
-        deltaClass(row.change24h) +
+        esc(deltaClass(row.change24h)) +
         '">' +
-        deltaLabel(row.change24h, "chg") +
+        esc(deltaLabel(row.change24h, "chg")) +
         "</div>" +
         '<div class="one"><b>' +
-        fmtUsd(row.usd) +
+        esc(fmtUsd(row.usd)) +
         "</b> · mcap " +
-        fmtLiq(row.fdv) +
+        esc(fmtLiq(row.fdv)) +
         "</div>" +
         '<div class="one">' +
-        fmtLiq(row.liqUsd) +
+        esc(fmtLiq(row.liqUsd)) +
         " liq · vol " +
-        fmtLiq(row.vol24) +
+        esc(fmtLiq(row.vol24)) +
         "</div>" +
-        (row.pairUrl
-          ? '<details class="more"><summary>Details</summary><dl><dt>Pair</dt><dd><a href="' +
-            row.pairUrl +
-            '" target="_blank" rel="noopener">dex</a></dd></dl></details>'
-          : "")
+        pairBlock
     );
   }
 
@@ -509,21 +527,21 @@
       card.className = "card rotate";
       card.innerHTML =
         '<div class="head"><span class="pair">' +
-        r.from +
+        esc(r.from) +
         " → " +
-        r.to +
+        esc(r.to) +
         '</span><span class="skel-tag">' +
-        tag +
+        esc(tag) +
         "</span></div>" +
         '<div class="pct' +
         (open != null ? " live" : "") +
         '">' +
-        (open != null ? fmtPct(open) : "—") +
+        esc(open != null ? fmtPct(open) : "—") +
         "</div>" +
         '<div class="meta">watch +' +
-        r.targetPct +
+        esc(r.targetPct) +
         "% · vs hold " +
-        r.from +
+        esc(r.from) +
         "</div>";
       el.appendChild(card);
     }
@@ -559,7 +577,7 @@
     const first = series[0];
     const last = series[series.length - 1];
     return (
-      "<dt>Δ since first snap</dt><dd>" + fmtPct(last - first) + " pts</dd>"
+      "<dt>Δ since first snap</dt><dd>" + esc(fmtPct(last - first)) + " pts</dd>"
     );
   }
 
@@ -754,20 +772,20 @@
 
       $("strip").innerHTML =
         "HEX day <b>" +
-        currentDay +
+        esc(currentDay) +
         "</b> · Maximus <b>" +
-        okN +
+        esc(okN) +
         "/" +
-        POOLS.length +
+        esc(POOLS.length) +
         "</b>" +
-        (deep ? " · deepest <b>" + deep.id + " " + fmtPct(deep.d) + "</b>" : "") +
+        (deep ? " · deepest <b>" + esc(deep.id) + " " + esc(fmtPct(deep.d)) + "</b>" : "") +
         (ehex && ehex.deltaPct != null
-          ? " · eHEX <b>" + fmtPct(ehex.deltaPct) + "</b> vs pHEX"
+          ? " · eHEX <b>" + esc(fmtPct(ehex.deltaPct)) + "</b> vs pHEX"
           : "") +
         " · " +
-        new Date().toLocaleTimeString();
+        esc(new Date().toLocaleTimeString());
     } catch (e) {
-      $("strip").innerHTML = '<span class="err">' + String(e.message || e) + "</span>";
+      $("strip").innerHTML = '<span class="err">' + esc(e.message || e) + "</span>";
     } finally {
       btn.disabled = false;
     }
