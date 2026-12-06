@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "pulse-delta-discounts",
+  "name": "Δ Discounts",
+  "visit_slug": "delta",
+  "public": true,
+  "repo": "https://github.com/ihelpmaybe/pulse-delta-discounts",
+  "faces": [
+    { "role": "hub", "url": "https://ihelpmaybe.github.io/pulse-delta-discounts/" }
+  ],
+  "health_url": null,
+  "dependabot": true,
+  "package_dirs": [],
+  "footer": true,
+  "analytics": true,
+  "sealed": false,
+  "notes": "Static read-only board. Browser fetches rpc.pulsechain.com + api.dexscreener.com. No wallet. Visit slug delta."
+}

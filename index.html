@@ -5,9 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="theme-color" content="#000000" />
-  <meta name="description" content="Maximus Δ discounts — market vs on-chain backing on Pulse. Read-only; not financial advice." />
+  <title>Δ Discounts — PulseChain Maximus &amp; majors board</title>
+  <meta name="description" content="Maximus Δ discounts — market vs on-chain backing on Pulse, plus majors, memes, and local rotate watches. Read-only; not financial advice." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="ihelpmaybe" />
+  <meta name="keywords" content="Δ Discounts, Pulse Delta, Maximus, PulseChain, HEX, pHEX, discount, DexScreener, read-only" />
   <link rel="canonical" href="https://ihelpmaybe.github.io/pulse-delta-discounts/" />
-  <title>Δ Discounts</title>
+  <link rel="sitemap" type="application/xml" href="https://ihelpmaybe.github.io/pulse-delta-discounts/sitemap.xml" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <meta property="og:site_name" content="Δ Discounts" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ihelpmaybe.github.io/pulse-delta-discounts/" />
+  <meta property="og:title" content="Δ Discounts — PulseChain Maximus &amp; majors board" />
+  <meta property="og:description" content="Maximus market vs on-chain backing · majors · memes · local rotates. Read-only; not financial advice." />
+  <meta property="og:image" content="https://ihelpmaybe.github.io/pulse-delta-discounts/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Δ Discounts — PulseChain read-only discount board" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Δ Discounts — PulseChain Maximus &amp; majors board" />
+  <meta name="twitter:description" content="Maximus market vs on-chain backing · majors · memes · local rotates. Read-only; not financial advice." />
+  <meta name="twitter:image" content="https://ihelpmaybe.github.io/pulse-delta-discounts/og.png" />
+  <meta name="twitter:image:alt" content="Δ Discounts — PulseChain read-only discount board" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://ihelpmaybe.github.io; script-src 'self' https://ihelpmaybe.github.io; connect-src 'self' https://rpc.pulsechain.com https://api.dexscreener.com https://ihelpmaybe.github.io; font-src 'self' data:; frame-ancestors 'none'" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://ihelpmaybe.github.io/pulse-delta-discounts/#website",
+        "url": "https://ihelpmaybe.github.io/pulse-delta-discounts/",
+        "name": "Δ Discounts",
+        "description": "Maximus market vs on-chain backing on PulseChain, plus majors, memes, and local rotate watches.",
+        "publisher": { "@id": "https://ihelpmaybe.github.io/#organization" },
+        "inLanguage": "en"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://ihelpmaybe.github.io/pulse-delta-discounts/#app",
+        "name": "Δ Discounts",
+        "alternateName": "Pulse Delta Discounts",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Read-only PulseChain board for Maximus discounts, majors, memes, and local rotate watches. Not financial advice.",
+        "url": "https://ihelpmaybe.github.io/pulse-delta-discounts/",
+        "license": "https://github.com/ihelpmaybe/pulse-delta-discounts/blob/main/LICENSE",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://ihelpmaybe.github.io/#organization",
+        "name": "ihelpmaybe",
+        "url": "https://ihelpmaybe.github.io/"
+      }
+    ]
+  }
+  </script>
   <style>html,body{background:#000;color:#e8eaed}</style>
   <link rel="stylesheet" href="./kit.css" />
   <style>
@@ -109,7 +169,7 @@
     details.more dt { margin: 0; }
     details.more dd { margin: 0; text-align: right; color: var(--fg); }
     .err { color: #e07a7a; font-size: 0.85rem; }
-    button.kit {
+    button.kit, a.kit {
       background: var(--panel);
       border: 1px solid var(--line);
       color: var(--fg);
@@ -119,8 +179,8 @@
       font: inherit;
       font-size: 0.85rem;
     }
-    button.kit:hover { border-color: var(--fg); }
-    button.kit:focus-visible { outline: 2px solid var(--accent, #6dcf8a); outline-offset: 2px; }
+    button.kit:hover, a.kit:hover { border-color: var(--fg); }
+    button.kit:focus-visible, a.kit:focus-visible { outline: 2px solid var(--accent, #6dcf8a); outline-offset: 2px; }
     button.kit:disabled { opacity: 0.5; cursor: wait; }
     .foot {
       font-size: 0.75rem;
@@ -152,7 +212,7 @@
     }
   </style>
 </head>
-<body>
+<body data-ihmb-site="delta">
   <div class="wrap">
     <header class="top">
       <div>
@@ -182,8 +242,18 @@
       Read-only · not financial advice · MIT.
       Maximus Δ = market HEX/token vs on-chain backing (stake principal + daily payout share so far) ÷ supply. TEAM half-BPB skim not subtracted — backing runs a bit rich. eHEX Δ vs pHEX USD. DAI = bridged vs $1. Memes = USD + 24h only. Rotates = % move since you first opened this board (local), not a trade log.
       Source: <a href="https://github.com/ihelpmaybe/pulse-delta-discounts" style="color:var(--accent,#4aab8a)">pulse-delta-discounts</a>.
+      Class: <a href="https://github.com/ihelpmaybe/pulse-delta-discounts/tree/main/teach" style="color:var(--accent,#4aab8a)">teach kit</a>.
     </p>
+    <div id="ihmb-footer" data-ihmb-site="delta"></div>
   </div>
+  <link rel="stylesheet" href="https://ihelpmaybe.github.io/footer.css?v=7" />
+  <script src="https://ihelpmaybe.github.io/footer.js?v=7" defer></script>
+  <script src="https://ihelpmaybe.github.io/js/visits-config.js" defer></script>
+  <script
+    src="https://ihelpmaybe.github.io/js/visit-pixel.js"
+    data-site="delta"
+    defer
+  ></script>
   <script src="./delta-discounts-app.js"></script>
 </body>
 </html>

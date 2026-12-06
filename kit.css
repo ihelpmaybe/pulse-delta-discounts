@@ -3,7 +3,7 @@
 
 :root,
 [data-theme="operator"] {
-  /* True black desk — gray backgrounds hurt eyes (pump 2026-10-17) */
+  /* True black desk — avoid gray page backgrounds */
   --bg: #000000;
   --bg-glow: transparent;
   --panel: #0c0c0c;
