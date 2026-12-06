@@ -1,0 +1,11 @@
+# Gitleaks — localStorage key names are not secrets
+title = "pulse-delta-discounts"
+
+[[allowlists]]
+description = "Local storage key constants"
+regexes = [
+  '''HIST_KEY\s*=\s*"[^"]+"'''
+]
+paths = [
+  '''delta-discounts-app\.js$'''
+]
