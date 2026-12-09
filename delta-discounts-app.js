@@ -14,7 +14,100 @@
     } catch (_) {}
     return "";
   }
-  const RPC = "https://rpc.pulsechain.com";
+  const RPC_DEFAULTS = [
+    "https://rpc.pulsechain.com",
+    "https://pulsechain-rpc.publicnode.com",
+  ];
+  const RPC_STORAGE_KEY = "pulse-delta-discounts-rpc";
+  let RPC_URLS = [...RPC_DEFAULTS];
+
+  function cleanRpcList(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const item of raw) {
+      if (typeof item !== "string") continue;
+      const url = item.trim();
+      if (!url || seen.has(url)) continue;
+      try {
+        const u = new URL(url);
+        if (u.protocol !== "http:" && u.protocol !== "https:") continue;
+        seen.add(url);
+        out.push(url);
+      } catch (_) {}
+    }
+    return out;
+  }
+
+  async function hydrateRpc() {
+    let file = [];
+    try {
+      const res = await fetch("./rpc.json", { cache: "no-store" });
+      if (res.ok) {
+        const j = await res.json();
+        file = cleanRpcList(j.pulsechain);
+      }
+    } catch (_) {}
+    let local = [];
+    try {
+      const j = JSON.parse(localStorage.getItem(RPC_STORAGE_KEY) || "{}");
+      local = cleanRpcList(j.pulsechain);
+    } catch (_) {}
+    const seen = new Set();
+    const out = [];
+    for (const url of [...local, ...file, ...RPC_DEFAULTS]) {
+      if (seen.has(url)) continue;
+      seen.add(url);
+      out.push(url);
+    }
+    RPC_URLS = out;
+  }
+
+  function mountRpcPanel() {
+    if (document.getElementById("rpc-panel")) return;
+    let local = [];
+    try {
+      local = cleanRpcList(
+        JSON.parse(localStorage.getItem(RPC_STORAGE_KEY) || "{}").pulsechain,
+      );
+    } catch (_) {}
+    const panel = document.createElement("details");
+    panel.id = "rpc-panel";
+    panel.innerHTML =
+      "<summary>Custom RPC</summary><div><p>PulseChain URLs (one per line)</p>" +
+      '<textarea id="rpc-pulse" rows="3"></textarea>' +
+      '<button type="button" id="rpc-save">Save &amp; reload</button>' +
+      '<button type="button" id="rpc-clear">Clear</button></div>';
+    Object.assign(panel.style, {
+      position: "fixed",
+      right: "12px",
+      bottom: "12px",
+      zIndex: "9999",
+      maxWidth: "min(380px,92vw)",
+      background: "#111",
+      border: "1px solid #333",
+      color: "#eee",
+      font: "12px/1.4 system-ui,sans-serif",
+    });
+    document.body.appendChild(panel);
+    panel.querySelector("#rpc-pulse").value = local.join("\n");
+    panel.querySelector("#rpc-save").onclick = () => {
+      const pulse = panel
+        .querySelector("#rpc-pulse")
+        .value.split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      localStorage.setItem(
+        RPC_STORAGE_KEY,
+        JSON.stringify({ pulsechain: pulse }),
+      );
+      location.reload();
+    };
+    panel.querySelector("#rpc-clear").onclick = () => {
+      localStorage.removeItem(RPC_STORAGE_KEY);
+      location.reload();
+    };
+  }
   const PHEX = "0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39";
   const EHEX = "0x57fde0a71132198BBeC939B98976993d8D89D225";
   const WPLS = "0xA1077a294dDE1B09bB078844df40758a5D0f9a27";
@@ -101,15 +194,29 @@
   }
 
   async function rpc(method, params) {
-    const res = await fetch(RPC, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method, params }),
-    });
-    if (!res.ok) throw new Error("RPC HTTP " + res.status);
-    const j = await res.json();
-    if (j.error) throw new Error(j.error.message || "RPC error");
-    return j.result;
+    let lastErr;
+    for (const url of RPC_URLS) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method, params }),
+        });
+        if (!res.ok) {
+          lastErr = new Error("RPC HTTP " + res.status);
+          continue;
+        }
+        const j = await res.json();
+        if (j.error) {
+          lastErr = new Error(j.error.message || "RPC error");
+          continue;
+        }
+        return j.result;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("RPC failed");
   }
 
   async function ethCall(to, data) {
@@ -821,5 +928,10 @@
   }
 
   $("btnRefresh").addEventListener("click", refresh);
-  refresh();
+  mountRpcPanel();
+  hydrateRpc()
+    .catch(() => {})
+    .finally(() => {
+      refresh();
+    });
 })();
