@@ -4,8 +4,9 @@ import { readFileSync, existsSync } from "fs";
 import { join, extname, dirname } from "path";
 import { fileURLToPath } from "url";
 
+// Prefer sibling pulse-hex-daily Playwright install; else this package / agent-stack.
 const require = createRequire(
-  "pulse-hex-daily/_vp-run/package.json"
+  join(dirname(fileURLToPath(import.meta.url)), "../pulse-hex-daily/_vp-run/package.json")
 );
 const { chromium } = require("playwright");
 
