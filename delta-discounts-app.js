@@ -332,6 +332,18 @@
     return Number((num * scale) / den) / Number(scale);
   }
 
+  /** DexScreener priceUsd / priceChange / fdv are for the *base* token only. */
+  function tokenUsdFromPair(p, tokenLower) {
+    const b = (p.baseToken?.address || "").toLowerCase();
+    const q = (p.quoteToken?.address || "").toLowerCase();
+    const priceUsd = Number(p.priceUsd || 0);
+    const native = Number(p.priceNative || 0);
+    if (b === tokenLower) return priceUsd > 0 ? priceUsd : null;
+    // Quote side: USD(quote) ≈ USD(base) / (quote per base).
+    if (q === tokenLower && priceUsd > 0 && native > 0) return priceUsd / native;
+    return null;
+  }
+
   function pickBestPair(tokenAddr, pairs) {
     const t = tokenAddr.toLowerCase();
     const scored = (pairs || [])
@@ -341,7 +353,9 @@
         const q = (p.quoteToken?.address || "").toLowerCase();
         if (b !== t && q !== t) return null;
         const liq = Number(p.liquidity?.usd || 0);
-        const usd = Number(p.priceUsd || 0);
+        const usd = tokenUsdFromPair(p, t);
+        if (usd == null) return null;
+        const isBase = b === t;
         let hexPer = null;
         const h = PHEX.toLowerCase();
         if (b === t && q === h) hexPer = Number(p.priceNative);
@@ -351,17 +365,22 @@
         }
         return {
           liq,
-          usd: usd > 0 ? usd : null,
+          usd,
           hexPer,
-          change24h: Number(p.priceChange?.h24),
+          // 24h % and FDV are base-token fields — do not paste onto quote side.
+          change24h: isBase && Number.isFinite(Number(p.priceChange?.h24))
+            ? Number(p.priceChange.h24)
+            : null,
           pairUrl: p.url || null,
           dexId: p.dexId || "",
           vol24: Number(p.volume?.h24 || 0),
-          fdv: Number(p.fdv || p.marketCap || 0),
+          fdv: isBase ? Number(p.fdv || p.marketCap || 0) : null,
+          isBase,
         };
       })
       .filter(Boolean)
-      .sort((a, b) => b.liq - a.liq);
+      // Deepest pool first; slight preference when our token is the priced base.
+      .sort((a, b) => b.liq + (b.isBase ? b.liq * 0.05 : 0) - (a.liq + (a.isBase ? a.liq * 0.05 : 0)));
     return scored[0] || null;
   }
 
