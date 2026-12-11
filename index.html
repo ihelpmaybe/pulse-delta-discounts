@@ -211,8 +211,25 @@
       padding: 1px 7px;
     }
   </style>
+  <link rel="stylesheet" href="https://ihelpmaybe.github.io/kit/guide-bars.css?v=2" />
 </head>
 <body data-ihmb-site="delta">
+  <header class="board-chrome" id="lt-guide-bars" aria-label="Live prices and news">
+    <div class="ticker" id="lt-live-bar" hidden>
+      <div class="ticker-track" id="lt-live-track"></div>
+    </div>
+    <div class="price-ticker">
+      <div class="price-crawl" aria-label="PulseChain prices">
+        <div class="ticker-track" id="lt-price-track"></div>
+      </div>
+    </div>
+    <div class="news-ticker" id="lt-news-ticker">
+      <div class="news-crawl" aria-label="News">
+        <div class="ticker-track" id="lt-news-track" aria-live="polite"></div>
+      </div>
+    </div>
+  </header>
+
   <main class="wrap">
     <header class="top">
       <div>
@@ -255,5 +272,6 @@
     defer
   ></script>
   <script src="./delta-discounts-app.js"></script>
+  <script src="https://ihelpmaybe.github.io/kit/guide-bars.js?v=2" defer></script>
 </body>
 </html>
